@@ -3,9 +3,9 @@
   "manifestVersion": 2,
   "execution": "declarative",
   "id": "commerce-mcp",
-  "name": "ClipForge Commerce MCP",
-  "version": "0.1.1",
-  "description": "Adds the ClipForge MCP server to Orca agents so they can turn a product link or product photos into e-commerce short-video ads and run the local ClipForge pipeline: product scripts, stock footage, voiceover, composition, QC, and platform exports.",
+  "name": "orca-commerce-mcp",
+  "version": "0.1.2",
+  "description": "Adds the ClipForge MCP server to Orca agents so they can turn a product link or product photos into e-commerce short-video ads, edit source footage from transcripts, run QC, and export for Douyin, Xiaohongshu, TikTok and other platforms.",
   "author": {
     "name": "GZ-AI-Native-Dev",
     "url": "https://github.com/GZ-AI-Native-Dev"
@@ -24,7 +24,7 @@
         "args": [
           "-y",
           "--package",
-          "https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp/releases/download/v0.1.1/clipforge-mcp-0.1.6.tgz",
+          "https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp/releases/download/v0.1.2/clipforge-mcp-0.1.6.tgz",
           "clipforge-mcp"
         ]
       }
@@ -32,13 +32,38 @@
   },
   "cover": {
     "path": "assets/cover.jpg",
-    "alt": "ClipForge Commerce MCP for Orca: Commerce Ads, one-click ads, a product link in and a sales video out"
+    "alt": "orca-commerce-mcp for Orca: Commerce Ads, one-click ads, a product link in and a sales video out"
   },
   "screenshots": [
     {
-      "path": "assets/screenshot-overview.png",
-      "alt": "ClipForge workspace showing creation presets, task duration chart, recent tasks and quality rate",
-      "caption": "The ClipForge workspace your Orca agent drives through the MCP tools"
+      "path": "assets/scenarios/01-talking-head.webp",
+      "alt": "电商口播: 商品链接/商品图 → 15–30 秒带货口播，原生口型与字幕（咖啡机、免洗洗发巾、透明饮料手提袋）",
+      "caption": "电商口播 · Talking head: 商品链接/商品图 → 15–30 秒带货口播"
+    },
+    {
+      "path": "assets/scenarios/02-fashion.webp",
+      "alt": "时尚广告: 街头时装构图与材质特写，无口播（奶油色挂脖长裙、玫瑰金腕表）",
+      "caption": "时尚广告 · Fashion ad: 街头时装构图与材质特写，无口播"
+    },
+    {
+      "path": "assets/scenarios/03-remake.webp",
+      "alt": "复刻爆款: 按参考视频场景、光线与机位用新商品重拍（LV OnTheGo 托特包、馋典贝黄鱼酥）",
+      "caption": "复刻爆款 · Remake: 按参考视频场景、光线与机位用新商品重拍"
+    },
+    {
+      "path": "assets/scenarios/04-platforms.webp",
+      "alt": "多平台导出: 同一条带货视频自动适配抖音、快手、小红书 3:4 与 TikTok Shop 尺寸",
+      "caption": "多平台导出 · Platform-ready exports: 同一条带货视频自动适配各平台"
+    },
+    {
+      "path": "assets/scenarios/05-mcp-workflow.webp",
+      "alt": "MCP 工作流: Orca agent 通过 clipforge 工具完成创建、原片剪辑、质检与交付",
+      "caption": "MCP 工作流 · Agent workflow: 创建、原片剪辑、质检与交付工具"
+    },
+    {
+      "path": "assets/clipforge-workspace.webp",
+      "alt": "ClipForge 实例界面（示例数据）: clipforge MCP 驱动的本地流水线",
+      "caption": "ClipForge workspace: 本地流水线的脚本、素材、视频与导出环节"
     }
   ]
 }
