@@ -2,7 +2,7 @@
 
 [English](#english) | [中文](#中文)
 
-<p align="center"><img src="assets/cover.jpg" alt="orca-commerce-mcp for Orca" width="800"></p>
+<p align="center"><img src="assets/cover.jpg" alt="Commerce MCP for Orca (orca-commerce-mcp)" width="800"></p>
 
 ## English
 
@@ -58,10 +58,10 @@ Or run it from the [ClipForge](https://github.com/xixihhhh/clipforge) source (`p
 
 ### Install
 
-**From the Orca plugin directory** — search for **orca-commerce-mcp** in **Settings → Plugins** once the community listing is generated, or install directly from Git:
+**From the Orca plugin directory** — search for **Commerce MCP for Orca** (or `orca-commerce-mcp`) in **Settings → Plugins** once the community listing is generated, or install directly from Git:
 
 1. Open **Settings → Plugins → Add plugin → From a Git URL…**
-2. Paste `https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp#v0.1.2`
+2. Paste `https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp#v0.1.3`
 3. Review the resolved version and commit, then choose **Install**
 
 Or with the Orca CLI:
@@ -70,7 +70,7 @@ Or with the Orca CLI:
 orca plugin install gz-ai-native-dev.commerce-mcp
 ```
 
-The install identity is `gz-ai-native-dev.commerce-mcp`: Orca derives `<publisher>.<manifest id>`, and `orca-` prefixes are reserved for Orca's official catalog, so only the display name is `orca-commerce-mcp`.
+Orca reserves names starting with `orca-` (and `Orca`) for its official catalog, so the listed display name is **Commerce MCP for Orca** while the repository stays `orca-commerce-mcp`. The install identity is `gz-ai-native-dev.commerce-mcp`.
 
 On Linux the CLI is `orca-ide`.
 
@@ -189,10 +189,10 @@ docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge
 
 ### 安装
 
-在 **Settings → Plugins** 搜索 **orca-commerce-mcp**，或使用 **Add plugin → From a Git URL…** 粘贴：
+在 **Settings → Plugins** 搜索 **Commerce MCP for Orca**（或 `orca-commerce-mcp`），或使用 **Add plugin → From a Git URL…** 粘贴：
 
 ```text
-https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp#v0.1.2
+https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp#v0.1.3
 ```
 
 确认版本与提交后点 **Install**。或使用 Orca CLI（Linux 下命令为 `orca-ide`）：
@@ -201,7 +201,7 @@ https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp#v0.1.2
 orca plugin install gz-ai-native-dev.commerce-mcp
 ```
 
-安装标识为 `gz-ai-native-dev.commerce-mcp`：Orca 按 `<发布者>.<清单 id>` 生成安装 id，而 `orca-` 前缀保留给 Orca 官方目录，所以只有展示名改为 `orca-commerce-mcp`。
+Orca 将 `orca-` 前缀和以 `Orca` 开头的名称保留给官方目录，所以社区目录展示名为 **Commerce MCP for Orca**（仓库仍为 `orca-commerce-mcp`），安装标识为 `gz-ai-native-dev.commerce-mcp`。
 
 ### 使用
 
