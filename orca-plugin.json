@@ -1,0 +1,44 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "declarative",
+  "id": "commerce-mcp",
+  "name": "ClipForge Commerce MCP",
+  "version": "0.1.0",
+  "description": "Adds the ClipForge MCP server to Orca agents so they can turn a product link or product photos into e-commerce short-video ads and run the local ClipForge pipeline: product scripts, stock footage, voiceover, composition, QC, and platform exports.",
+  "author": {
+    "name": "GZ-AI-Native-Dev",
+    "url": "https://github.com/GZ-AI-Native-Dev"
+  },
+  "repository": "https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "engines": {
+    "orca": ">=1.4.276"
+  },
+  "contributes": {
+    "mcpServers": [
+      {
+        "name": "clipforge",
+        "command": "npx",
+        "args": [
+          "-y",
+          "--package",
+          "https://github.com/xixihhhh/clipforge/releases/download/v0.9.7/clipforge-mcp-0.1.6.tgz",
+          "clipforge-mcp"
+        ]
+      }
+    ]
+  },
+  "cover": {
+    "path": "assets/cover.jpg",
+    "alt": "ClipForge Commerce MCP for Orca: Commerce Ads, one-click ads, a product link in and a sales video out"
+  },
+  "screenshots": [
+    {
+      "path": "assets/screenshot-overview.png",
+      "alt": "ClipForge workspace showing creation presets, task duration chart, recent tasks and quality rate",
+      "caption": "The ClipForge workspace your Orca agent drives through the MCP tools"
+    }
+  ]
+}
