@@ -8,7 +8,7 @@
 
 An Orca plugin that adds the **ClipForge** MCP server to the agents Orca launches. ClipForge is a local, open-source pipeline for e-commerce short-video ads: give it a product link or product photos, and it produces a vertical sales video — script, stock footage, voiceover, subtitles and composition — with quality gates before delivery.
 
-This repository contains only the Orca plugin manifest (declarative, no plugin code). When enabled, Orca offers the `clipforge` MCP server to its agents; the server itself is launched with `npx` from the versioned ClipForge MCP package.
+This repository contains the Orca plugin manifest (declarative, no plugin code) and the `clipforge-mcp` server source under [`mcp/`](mcp/) so the plugin and its server are versioned and released together, independently of any other ClipForge integration. When enabled, Orca offers the `clipforge` MCP server to its agents; the server itself is launched with `npx` from this repository's versioned release package.
 
 ### Requirements
 
@@ -29,7 +29,7 @@ Or run it from the [ClipForge](https://github.com/xixihhhh/clipforge) source (`p
 **From the Orca plugin directory** — search for **ClipForge Commerce MCP** in **Settings → Plugins** once the community listing is generated, or install directly from Git:
 
 1. Open **Settings → Plugins → Add plugin → From a Git URL…**
-2. Paste `https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp#v0.1.0`
+2. Paste `https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp#v0.1.1`
 3. Review the resolved version and commit, then choose **Install**
 
 Or with the Orca CLI:
@@ -76,14 +76,28 @@ If ClipForge runs on another host or port, export `CLIPFORGE_BASE_URL` before st
 
 ### Privacy and network
 
-- The plugin is **declarative**: Orca downloads and reads only this repository's `orca-plugin.json` and images; no plugin code runs in Orca.
-- On first use, `npx` downloads the pinned `clipforge-mcp` package from the ClipForge GitHub release and its dependency (`@modelcontextprotocol/sdk`) from npm.
+- The plugin is **declarative**: Orca downloads and reads only this repository's `orca-plugin.json`, images and `mcp/` files; no plugin code runs in Orca.
+- On first use, `npx` downloads the pinned `clipforge-mcp` package from this repository's GitHub release (built from [`mcp/`](mcp/)) and its dependency (`@modelcontextprotocol/sdk`) from npm.
 - The MCP server talks to your ClipForge instance (default localhost) and to the LLM endpoint / stock sources you configure. Nothing is sent to the publisher of this plugin.
+
+### MCP server source and local run
+
+The server source lives in [`mcp/`](mcp/):
+
+```bash
+cd mcp
+npm install
+node clipforge-mcp.mjs          # stdio MCP server, talks to CLIPFORGE_BASE_URL
+
+# build a release tarball after changing the server
+npm pack --pack-destination ../dist
+```
 
 ### Licensing
 
-- This plugin repository (manifest, images, docs) is released under the [MIT License](LICENSE).
-- The ClipForge application and the `clipforge-mcp` package it launches are separate works by [xixihhhh/clipforge](https://github.com/xixihhhh/clipforge), licensed under **AGPL-3.0**. They are downloaded at first launch and are not bundled in this repository.
+- The Orca plugin manifest, images and docs in this repository are released under the [MIT License](LICENSE).
+- The `mcp/` directory is a vendored copy of `clipforge-mcp` from [xixihhhh/clipforge](https://github.com/xixihhhh/clipforge), licensed under **AGPL-3.0** (see [`mcp/LICENSE`](mcp/LICENSE)), and is packaged as this repository's release asset.
+- The ClipForge application itself is a separate work by [xixihhhh/clipforge](https://github.com/xixihhhh/clipforge) and is not included in this repository.
 
 ---
 
@@ -91,7 +105,7 @@ If ClipForge runs on another host or port, export `CLIPFORGE_BASE_URL` before st
 
 本仓库是 **ClipForge** 的 Orca 插件：启用后，Orca 会把 `clipforge` MCP 服务提供给其启动的 agent，让 agent 能调用本地 ClipForge 流水线——给一个商品链接或商品图，生成带货短视频（脚本、免费素材、配音、字幕、合成、质检与平台导出）。
 
-本仓库只包含 Orca 插件清单（`declarative` 声明式，不含插件代码）。MCP 服务在首次使用时通过 `npx` 从 ClipForge 的版本化发布包下载并启动。
+本仓库包含 Orca 插件清单（`declarative` 声明式，不含插件代码）以及 [`mcp/`](mcp/) 下的 `clipforge-mcp` 服务源码，插件与 MCP 服务在同一仓库独立版本化、独立发布，不依赖也不影响其他 ClipForge 集成。启用后，Orca 会把 `clipforge` MCP 服务提供给其启动的 agent；MCP 服务首次使用时通过 `npx` 从本仓库的版本化发布包下载并启动。
 
 ### 前置条件
 
@@ -112,7 +126,7 @@ docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge
 在 **Settings → Plugins → Add plugin → From a Git URL…** 粘贴：
 
 ```text
-https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp#v0.1.0
+https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp#v0.1.1
 ```
 
 确认版本与提交后点 **Install**。或使用 Orca CLI（Linux 下命令为 `orca-ide`）：
@@ -146,9 +160,22 @@ orca plugin install gz-ai-native-dev.commerce-mcp
 
 素材（Openverse / Wikimedia Commons）与配音（Edge TTS）免 Key；仅脚本生成需要 LLM Key。每笔付费生成 agent 都会先说明模型、用途与费用，确认后再提交。
 
+### MCP 服务源码与本地运行
+
+MCP 服务源码在 [`mcp/`](mcp/)：
+
+```bash
+cd mcp
+npm install
+node clipforge-mcp.mjs          # stdio MCP 服务，连接 CLIPFORGE_BASE_URL
+
+# 修改服务后重新打发布包
+npm pack --pack-destination ../dist
+```
+
 ### 隐私与许可
 
-- 插件为声明式：Orca 只读取本仓库的 `orca-plugin.json` 与图片，不在 Orca 内运行插件代码。
-- 首次使用时 `npx` 会从 GitHub Release 下载固定版本的 `clipforge-mcp` 包，并从 npm 安装 `@modelcontextprotocol/sdk`。
+- 插件为声明式：Orca 只读取本仓库的 `orca-plugin.json`、图片与 `mcp/` 文件，不在 Orca 内运行插件代码。
+- 首次使用时 `npx` 会从本仓库的 GitHub Release 下载固定版本的 `clipforge-mcp` 包（由 [`mcp/`](mcp/) 构建），并从 npm 安装 `@modelcontextprotocol/sdk`。
 - MCP 服务只访问你配置的 ClipForge 实例、LLM 接口与素材源，不向本插件发布者发送数据。
-- 本仓库（清单、图片、文档）采用 [MIT License](LICENSE)；ClipForge 主程序与 `clipforge-mcp` 包是 [xixihhhh/clipforge](https://github.com/xixihhhh/clipforge) 的独立作品，采用 **AGPL-3.0**，不包含在本仓库中。
+- 本仓库的 Orca 插件清单、图片与文档采用 [MIT License](LICENSE)；`mcp/` 目录是来自 [xixihhhh/clipforge](https://github.com/xixihhhh/clipforge) 的 `clipforge-mcp` 拷贝，采用 **AGPL-3.0**（见 [`mcp/LICENSE`](mcp/LICENSE)），并作为本仓库的 Release 附件发布。ClipForge 主程序是独立作品，不包含在本仓库中。

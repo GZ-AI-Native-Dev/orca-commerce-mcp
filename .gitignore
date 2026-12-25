@@ -1,4 +1,6 @@
 node_modules/
+dist/
+mcp/*.tgz
 .DS_Store
 Thumbs.db
 *.log
