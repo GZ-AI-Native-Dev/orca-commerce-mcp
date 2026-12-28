@@ -4,13 +4,14 @@
   "execution": "declarative",
   "id": "commerce-mcp",
   "name": "Xdesign",
-  "version": "0.1.7",
-  "description": "Xdesign — commerce video ads MCP for Orca (orca-commerce-mcp): Adds the full ClipForge MCP server (41 tools) to Orca agents so they can turn a product link or product photos into e-commerce short-video ads, revise subtitles and prices, edit source footage from transcripts, run QC, build A/B variant matrices, export Jianying/CapCut drafts and review pages, and export for Douyin, Xiaohongshu, TikTok and other platforms.",
+  "version": "0.1.8",
+  "description": "Xdesign — commerce video ads MCP for Orca (orca-commerce-mcp): Adds the full Xdesign MCP server (41 tools) to Orca agents so they can turn a product link or product photos into e-commerce short-video ads, revise subtitles and prices, edit source footage from transcripts, run QC, build A/B variant matrices, export Jianying/CapCut drafts and review pages, and export for Douyin, Xiaohongshu, TikTok and other platforms.",
   "author": {
     "name": "GZ-AI-Native-Dev",
     "url": "https://github.com/GZ-AI-Native-Dev"
   },
   "repository": "https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp",
+  "homepage": "https://gz-ai-native-dev.github.io/orca-commerce-mcp/showcase.html",
   "license": "MIT",
   "icon": "assets/icon.png",
   "engines": {
@@ -24,46 +25,46 @@
         "args": [
           "-y",
           "--package",
-          "https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp/releases/download/v0.1.7/clipforge-mcp-0.3.5.tgz",
-          "clipforge-mcp"
+          "https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp/releases/download/v0.1.8/xdesign-mcp-0.4.0.tgz",
+          "xdesign-mcp"
         ]
       }
     ]
   },
   "cover": {
     "path": "assets/cover.jpg",
-    "alt": "Xdesign (orca-commerce-mcp): Commerce Ads, one-click ads, a product link in and a sales video out"
+    "alt": "Xdesign (orca-commerce-mcp): 电商广告 · 一键出片，给一个商品链接，直接生成带货短视频"
   },
   "screenshots": [
     {
       "path": "assets/scenarios/01-talking-head.webp",
-      "alt": "电商口播: 商品链接/商品图 → 15–30 秒带货口播，原生口型与字幕（咖啡机、免洗洗发巾、透明饮料手提袋）",
+      "alt": "Xdesign 电商口播: 主播手持商品讲解卖点，原生口型（咖啡机、免洗洗发巾、透明饮料手提袋）",
       "caption": "电商口播 · Talking head: 商品链接/商品图 → 15–30 秒带货口播"
     },
     {
       "path": "assets/scenarios/02-fashion.webp",
-      "alt": "时尚广告: 街头时装构图与材质特写，无口播（奶油色挂脖长裙、玫瑰金腕表）",
+      "alt": "Xdesign 时尚广告: 街头时装构图与材质特写，无口播（奶油色挂脖长裙、玫瑰金腕表）",
       "caption": "时尚广告 · Fashion ad: 街头时装构图与材质特写，无口播"
     },
     {
       "path": "assets/scenarios/03-remake.webp",
-      "alt": "复刻爆款: 按参考视频场景、光线与机位用新商品重拍（LV OnTheGo 托特包、馋典贝黄鱼酥）",
+      "alt": "Xdesign 复刻爆款: 按参考视频场景、光线与机位用新商品重拍（LV OnTheGo 托特包、馋典贝黄鱼酥）",
       "caption": "复刻爆款 · Remake: 按参考视频场景、光线与机位用新商品重拍"
     },
     {
-      "path": "assets/scenarios/04-platforms.webp",
-      "alt": "多平台导出: 同一条带货视频自动适配抖音、快手、小红书 3:4 与 TikTok Shop 尺寸",
-      "caption": "多平台导出 · Platform-ready exports: 同一条带货视频自动适配各平台"
+      "path": "assets/scenarios/04-workspace.webp",
+      "alt": "Xdesign 工作台: 创作概览、任务耗时、最近任务与成片预设（示例数据）",
+      "caption": "Xdesign workspace: 创作配置、任务进度与成片预设"
     },
     {
-      "path": "assets/scenarios/05-mcp-workflow.webp",
-      "alt": "MCP 工作流: Orca agent 通过 clipforge 工具完成创建、原片剪辑、质检与交付",
-      "caption": "MCP 工作流 · Agent workflow: 创建、原片剪辑、质检与交付工具"
+      "path": "assets/scenarios/05-architecture.webp",
+      "alt": "Xdesign 电商广告生产架构: 四种模式、九阶段流水线、项目记忆与硬闸门",
+      "caption": "生产架构 · Architecture: 四种模式 × 九阶段流水线"
     },
     {
-      "path": "assets/clipforge-workspace.webp",
-      "alt": "ClipForge 实例界面（示例数据）: clipforge MCP 驱动的本地流水线",
-      "caption": "ClipForge workspace: 本地流水线的脚本、素材、视频与导出环节"
+      "path": "assets/scenarios/06-banner.webp",
+      "alt": "Xdesign: 电商广告一键出片，给一个商品链接，直接生成带货短视频",
+      "caption": "电商广告 · One-click ads: 给一个商品链接，直接生成带货短视频"
     }
   ]
 }

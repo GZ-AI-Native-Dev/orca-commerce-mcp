@@ -1,45 +1,45 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.xixihhhh/clipforge",
-  "description": "Create short videos, revise captions and prices, export drafts and review edits offline.",
+  "name": "io.github.gz-ai-native-dev/xdesign",
+  "description": "Xdesign: create short videos, revise captions and prices, export drafts and review edits offline.",
   "repository": {
-    "url": "https://github.com/xixihhhh/clipforge",
+    "url": "https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp",
     "source": "github"
   },
-  "version": "0.3.5",
+  "version": "0.4.0",
   "packages": [
     {
       "registryType": "npm",
-      "identifier": "clipforge-mcp",
-      "version": "0.3.5",
+      "identifier": "xdesign-mcp",
+      "version": "0.4.0",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
-          "name": "CLIPFORGE_BASE_URL",
-          "description": "URL of the running ClipForge instance (default http://localhost:3000; start it with `pnpm dev` or `pnpm start`)",
+          "name": "XDESIGN_BASE_URL",
+          "description": "URL of the running local Xdesign service (default http://localhost:3000)",
           "isRequired": false,
           "format": "string",
           "isSecret": false
         },
         {
-          "name": "CLIPFORGE_LLM_BASE_URL",
+          "name": "XDESIGN_LLM_BASE_URL",
           "description": "OpenAI-compatible LLM endpoint for script generation (optional — footage and voiceover are keyless without it)",
           "isRequired": false,
           "format": "string",
           "isSecret": false
         },
         {
-          "name": "CLIPFORGE_LLM_API_KEY",
+          "name": "XDESIGN_LLM_API_KEY",
           "description": "API key for the LLM endpoint (optional, only needed for script generation)",
           "isRequired": false,
           "format": "string",
           "isSecret": true
         },
         {
-          "name": "CLIPFORGE_LLM_MODEL",
-          "description": "LLM model id for script generation (optional, e.g. deepseek-ai/deepseek-v4-pro)",
+          "name": "XDESIGN_LLM_MODEL",
+          "description": "LLM model id for script generation (optional)",
           "isRequired": false,
           "format": "string",
           "isSecret": false

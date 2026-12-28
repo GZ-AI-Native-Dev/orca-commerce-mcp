@@ -1,14 +1,13 @@
 {
-  "name": "clipforge-mcp",
-  "version": "0.3.5",
-  "mcpName": "io.github.xixihhhh/clipforge",
-  "description": "MCP server for ClipForge — drive the keyless AI short-video & e-commerce pipeline (41 tools: revise_subtitles, create_video, product_script, compile_variant_matrix, export_jianying_draft, export_review_page, render_viral_dna, beat_sync_plan, visual_critic_prompt, probe_video_relay …) from any MCP client.",
+  "name": "xdesign-mcp",
+  "version": "0.4.0",
+  "description": "MCP server for Xdesign — drive the AI short-video & e-commerce pipeline (41 tools: revise_subtitles, create_video, product_script, compile_variant_matrix, export_jianying_draft, export_review_page, render_viral_dna, beat_sync_plan, visual_critic_prompt, probe_video_relay …) from any MCP client.",
   "type": "module",
   "bin": {
-    "clipforge-mcp": "clipforge-mcp.mjs"
+    "xdesign-mcp": "xdesign-mcp.mjs"
   },
   "files": [
-    "clipforge-mcp.mjs",
+    "xdesign-mcp.mjs",
     "server.json",
     "README.md",
     "LICENSE"
@@ -31,7 +30,7 @@
     "ai-video",
     "text-to-video",
     "ffmpeg",
-    "clipforge",
+    "xdesign",
     "jianying",
     "capcut",
     "variant-matrix",
@@ -39,11 +38,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/xixihhhh/clipforge",
+    "url": "https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp",
     "directory": "mcp"
   },
-  "homepage": "https://github.com/xixihhhh/clipforge/tree/main/mcp",
-  "bugs": "https://github.com/xixihhhh/clipforge/issues",
+  "homepage": "https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp/tree/main/mcp",
+  "bugs": "https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp/issues",
   "license": "AGPL-3.0-only",
-  "author": "xixihhhh"
+  "author": "GZ-AI-Native-Dev"
 }

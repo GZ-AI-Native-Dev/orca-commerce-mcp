@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * ClipForge MCP Server — exposes ClipForge's "one-sentence-to-video" pipeline as MCP tools,
+ * Xdesign MCP Server — exposes Xdesign's "one-sentence-to-video" pipeline as MCP tools,
  * allowing any MCP client (Claude Desktop / Claude Code / Cursor, etc.) to drive video generation directly.
  *
- * Design: this service is a thin wrapper around the ClipForge HTTP API (reusing all its orchestration:
+ * Design: this service is a thin wrapper around the Xdesign HTTP API (reusing all its orchestration:
  * DB / FFmpeg / free TTS / free stock), communicating with the client via stdio.
  * Only "generate script" requires an LLM Key; Openverse stock + Edge TTS are fully key-free.
  *
  * Environment variables:
- *   CLIPFORGE_BASE_URL     ClipForge instance URL (default http://localhost:3000; run `pnpm dev` / `pnpm start` first)
- *   CLIPFORGE_LLM_BASE_URL LLM endpoint (OpenAI-compatible, e.g. https://api.atlascloud.ai/v1)
- *   CLIPFORGE_LLM_API_KEY  LLM key (required for script generation; omitting it gives a clear prompt in create_video / generate_script)
- *   CLIPFORGE_LLM_MODEL    LLM model name (e.g. deepseek-ai/deepseek-v4-pro)
+ *   XDESIGN_BASE_URL     Xdesign instance URL (default http://localhost:3000; run `pnpm dev` / `pnpm start` first)
+ *   XDESIGN_LLM_BASE_URL LLM endpoint (OpenAI-compatible, e.g. https://api.atlascloud.ai/v1)
+ *   XDESIGN_LLM_API_KEY  LLM key (required for script generation; omitting it gives a clear prompt in create_video / generate_script)
+ *   XDESIGN_LLM_MODEL    LLM model name (e.g. deepseek-ai/deepseek-v4-pro)
  */
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -20,17 +20,17 @@ import {
   CallToolRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 
-const BASE_URL = (process.env.CLIPFORGE_BASE_URL || "http://localhost:3000").replace(/\/+$/, "");
+const BASE_URL = (process.env.XDESIGN_BASE_URL || "http://localhost:3000").replace(/\/+$/, "");
 const LLM = {
-  baseUrl: process.env.CLIPFORGE_LLM_BASE_URL || "",
-  apiKey: process.env.CLIPFORGE_LLM_API_KEY || "",
-  model: process.env.CLIPFORGE_LLM_MODEL || "",
+  baseUrl: process.env.XDESIGN_LLM_BASE_URL || "",
+  apiKey: process.env.XDESIGN_LLM_API_KEY || "",
+  model: process.env.XDESIGN_LLM_MODEL || "",
 };
 
 // Free stock source keys (optional): when provided, adds high-quality Pexels/Pixabay video; without them, keyless Wikimedia video + Openverse images are still available
 const STOCK_KEYS = {};
-if (process.env.CLIPFORGE_PIXABAY_KEY) STOCK_KEYS.pixabay = process.env.CLIPFORGE_PIXABAY_KEY;
-if (process.env.CLIPFORGE_PEXELS_KEY) STOCK_KEYS.pexels = process.env.CLIPFORGE_PEXELS_KEY;
+if (process.env.XDESIGN_PIXABAY_KEY) STOCK_KEYS.pixabay = process.env.XDESIGN_PIXABAY_KEY;
+if (process.env.XDESIGN_PEXELS_KEY) STOCK_KEYS.pexels = process.env.XDESIGN_PEXELS_KEY;
 
 const NARRATION_STYLES = ["knowledge", "story", "lifestyle", "inspiration", "travel"];
 const FOOTAGE_KINDS = ["auto", "image", "video"];
@@ -78,7 +78,7 @@ const ECOMMERCE_OVERLAY_PRESETS = [
     id: "countdown-bar",
     name: "Countdown / Window Progress Bar",
     zhName: "限时进度条 / 倒计时卡",
-    description: "Deterministic stepped offer-window bar; pairs with ClipForge compliance checks (no fabricated scarcity).",
+    description: "Deterministic stepped offer-window bar; pairs with Xdesign compliance checks (no fabricated scarcity).",
     safeZone: "top-banner",
     animations: ["none", "slide-up", "pop-in", "fade"],
     depthMatteCompatible: false,
@@ -155,21 +155,21 @@ const ECOMMERCE_OVERLAY_PRESETS = [
 const OVERLAY_PRESET_IDS = ECOMMERCE_OVERLAY_PRESETS.map((p) => p.id);
 const OVERLAY_ANIMATIONS = ["none", "slide-up", "pop-in", "fade"];
 
-// Unified cross-repo shot-manifest.json v1.0 specification (hotclip ↔ ai-short-drama-skill / Dramake ↔ clipforge)
+// Unified cross-repo shot-manifest.json v1.0 specification (hotclip ↔ ai-short-drama-skill / Dramake ↔ xdesign)
 const SHOT_MANIFEST_V1_SPEC = {
   schema_version: "1.0",
   fileName: "shot-manifest.json",
   interoperableRepos: [
     "xixihhhh/hotclip",
     "xixihhhh/ai-short-drama-skill",
-    "xixihhhh/clipforge",
+    "GZ-AI-Native-Dev/orca-commerce-mcp",
     "xixihhhh/screenforge",
     "xixihhhh/nodereel",
     "xixihhhh/muxgate",
     "xixihhhh/cutbridge",
   ],
   description:
-    "Unified portable shot-level manifest for handing clips, storyboards, voiceover timings, prompts, and hooks across HotClip, Dramake, and ClipForge without local absolute paths.",
+    "Unified portable shot-level manifest for handing clips, storyboards, voiceover timings, prompts, and hooks across HotClip, Dramake, and Xdesign without local absolute paths.",
   topLevelFields: {
     schema_version: 'Literal "1.0"',
     source_tool: "Non-empty producer identifier. Any valid v1.0 producer is accepted.",
@@ -247,7 +247,7 @@ export function defaultVoiceForTopic(topic) {
 
 /** Shared "output options" JSON-Schema properties for create_video / compose */
 const OUTPUT_OPTION_PROPS = {
-  voice: { type: "string", description: "Edge TTS 音色 value（如 zh-CN-XiaoxiaoNeural / en-US-AriaNeural，必须来自 clipforge_list_voices，猜测的 id 会合成失败或读错语种）。create_video 不指定则按主题语言自动挑（英文主题→英文音色，日/韩同理；中文→晓晓）" },
+  voice: { type: "string", description: "Edge TTS 音色 value（如 zh-CN-XiaoxiaoNeural / en-US-AriaNeural，必须来自 xdesign_list_voices，猜测的 id 会合成失败或读错语种）。create_video 不指定则按主题语言自动挑（英文主题→英文音色，日/韩同理；中文→晓晓）" },
   aspectRatio: { type: "string", enum: ASPECT_RATIOS, description: "画幅，默认 9:16 竖屏" },
   quality: { type: "string", enum: QUALITY_PRESETS, description: "画质预设 fast/standard/hd，默认 standard" },
   bgm: {
@@ -314,7 +314,7 @@ const OUTPUT_OPTION_PROPS = {
 /** Shared projectId schema property — most tools operate on an existing project */
 const PROJECT_ID_PROP = {
   type: "string",
-  description: "项目 ID（来自 clipforge_list_projects，或 create/ingest/generate 类工具返回的 projectId）",
+  description: "项目 ID（来自 xdesign_list_projects，或 create/ingest/generate 类工具返回的 projectId）",
 };
 
 const TRANSCRIPT_PLAN_PROP = {
@@ -337,7 +337,7 @@ const TRANSCRIPT_PLAN_PROP = {
   required: ["version", "removedWordIds", "removeSilence", "silencePaddingMs", "wordPaddingMs", "burnSubtitles"],
 };
 
-/** Call the ClipForge HTTP API; throws an error with the backend error message on non-2xx responses */
+/** Call the Xdesign HTTP API; throws an error with the backend error message on non-2xx responses */
 async function api(path, { method = "GET", body, timeoutMs = 600000 } = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -354,7 +354,7 @@ async function api(path, { method = "GET", body, timeoutMs = 600000 } = {}) {
     text = await res.text();
   } catch (e) {
     if (e?.name === "AbortError") throw new Error(`请求超时：${path}`);
-    throw new Error(`连不上 ClipForge（${BASE_URL}）。请先启动实例：pnpm dev 或 pnpm start。原始错误：${e?.message || e}`);
+    throw new Error(`连不上 Xdesign（${BASE_URL}）。请先启动实例：pnpm dev 或 pnpm start。原始错误：${e?.message || e}`);
   } finally {
     clearTimeout(timer);
   }
@@ -377,7 +377,7 @@ async function api(path, { method = "GET", body, timeoutMs = 600000 } = {}) {
 function requireLlm() {
   if (!LLM.baseUrl || !LLM.apiKey || !LLM.model) {
     throw new Error(
-      "生成脚本需要 LLM。请为 MCP 服务设置环境变量：CLIPFORGE_LLM_BASE_URL、CLIPFORGE_LLM_API_KEY、CLIPFORGE_LLM_MODEL（OpenAI 兼容接口，如 Atlas Cloud / DeepSeek / OpenRouter）。",
+      "生成脚本需要 LLM。请为 MCP 服务设置环境变量：XDESIGN_LLM_BASE_URL、XDESIGN_LLM_API_KEY、XDESIGN_LLM_MODEL（OpenAI 兼容接口，如 Atlas Cloud / DeepSeek / OpenRouter）。",
     );
   }
 }
@@ -398,7 +398,7 @@ async function pollCompose(projectId, { compositionId, timeoutMs = 660000, inter
     const status = composition?.status;
     if (status === "done") return composition;
     if (status === "failed") throw new Error("合成失败（FFmpeg/TTS 出错），请检查素材与脚本");
-    if (Date.now() > deadline) throw new Error("合成超时，可稍后用 clipforge_get_video 再查结果");
+    if (Date.now() > deadline) throw new Error("合成超时，可稍后用 xdesign_get_video 再查结果");
     await new Promise((r) => setTimeout(r, intervalMs));
   }
 }
@@ -415,7 +415,7 @@ function ok(textObj) {
 // ---- Tool definitions (JSON Schema, no zod required) ----
 const TOOLS = [
   {
-    name: "clipforge_create_video",
+    name: "xdesign_create_video",
     description:
       "一句话成片：输入一个主题，自动写旁白脚本→判官团（节奏/口语/创意/结构/画面五判官）自动挑刺并重写弱句→从免费素材库配齐画面→免费 AI 配音+字幕→FFmpeg 合成竖屏短视频，返回可下载的视频地址。需要为 MCP 配置 LLM 环境变量；素材与配音全程免 Key。",
     inputSchema: {
@@ -432,7 +432,7 @@ const TOOLS = [
         wait: {
           type: "boolean",
           description:
-            "默认 true=等合成完成后返回视频地址（最长约 11 分钟，MCP 客户端超时较短时可能被掐断）。false=提交合成后立即返回 compositionId，用 clipforge_get_video { projectId, compositionId } 轮询取片——长视频/严格超时环境推荐 false。",
+            "默认 true=等合成完成后返回视频地址（最长约 11 分钟，MCP 客户端超时较短时可能被掐断）。false=提交合成后立即返回 compositionId，用 xdesign_get_video { projectId, compositionId } 轮询取片——长视频/严格超时环境推荐 false。",
         },
         ...OUTPUT_OPTION_PROPS,
       },
@@ -440,7 +440,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_ingest_product",
+    name: "xdesign_ingest_product",
     description:
       "贴一个商品页链接，自动抓取标题/价格/商品图，可一键建带货项目并下载商品图。带货成片的「链接优先」入口。返回 projectId、解析出的商品信息与已下载商品图列表。不需要 LLM。TikTok Shop 链接走 agent browser 专用通道（真实 Chrome UA 绕过反爬滑块）：从页面权威数据抓取该商品的全部图片——画廊主图（og:image 排第一）+ 详情长图 + SKU 变体图，按内容去重，文件命名 gallery-XX/detail-XX/sku-<颜色>；其它站点按 schema.org JSON-LD > OpenGraph > Twitter Card > 标题/meta 解析并下载前 9 张图，对带标准 OG/JSON-LD 标签的页面（Shopify、独立站等）支持最好，部分平台有反爬可能解析不全。",
     inputSchema: {
@@ -456,9 +456,9 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_product_script",
+    name: "xdesign_product_script",
     description:
-      "带货脚本一条龙：贴商品链接 → 自动抓取商品信息（标题/价/图）→ LLM 生成多套带货分镜脚本，返回 projectId 与脚本数据。等于 clipforge_ingest_product + 网页端「生成带货脚本」两步合一，agent 一句话即可从链接到脚本。生成时会自动结合你已发布视频的转化数据（数据飞轮）偏向更能卖的风格/钩子。之后用 clipforge_compose { projectId } 出片。需要 LLM 环境变量。",
+      "带货脚本一条龙：贴商品链接 → 自动抓取商品信息（标题/价/图）→ LLM 生成多套带货分镜脚本，返回 projectId 与脚本数据。等于 xdesign_ingest_product + 网页端「生成带货脚本」两步合一，agent 一句话即可从链接到脚本。生成时会自动结合你已发布视频的转化数据（数据飞轮）偏向更能卖的风格/钩子。之后用 xdesign_compose { projectId } 出片。需要 LLM 环境变量。",
     inputSchema: {
       type: "object",
       properties: {
@@ -480,7 +480,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_generate_script",
+    name: "xdesign_generate_script",
     description:
       "只生成去商品化的旁白分镜脚本（不配画面/不合成），返回 projectId 与各分镜（含英文素材检索词）。需要 LLM 环境变量。",
     inputSchema: {
@@ -494,7 +494,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_search_stock",
+    name: "xdesign_search_stock",
     description:
       "从免费可商用素材库检索画面（keyless Openverse 图片优先；配了 Pexels/Pixabay Key 的实例还会聚合视频）。返回候选列表（title/provider/license/author/预览图与来源页链接），只检索不下载——用于人工挑素材或核对授权；自动配画面无需先调它（create_video/compose 内置逐镜配片）。检索词建议英文。不需要 LLM。",
     inputSchema: {
@@ -508,12 +508,12 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_list_projects",
-    description: "列出 ClipForge 里的项目。返回项目数组（id / 名称 / 类型 / 状态 / 主题），后续工具的 projectId 从这里取。不需要 LLM。",
+    name: "xdesign_list_projects",
+    description: "列出 Xdesign 里的项目。返回项目数组（id / 名称 / 类型 / 状态 / 主题），后续工具的 projectId 从这里取。不需要 LLM。",
     inputSchema: { type: "object", properties: {} },
   },
   {
-    name: "clipforge_compose",
+    name: "xdesign_compose",
     description:
       "为一个已有脚本+素材的项目执行合成（免费 Edge TTS 配音+字幕），返回可下载的视频地址。用于 generate_script 之后单独出片。不需要 LLM。",
     inputSchema: {
@@ -526,7 +526,7 @@ const TOOLS = [
         wait: {
           type: "boolean",
           description:
-            "默认 true=等合成完成后返回视频地址。false=提交后立即返回 compositionId，用 clipforge_get_video { projectId, compositionId } 轮询——长视频/严格超时环境推荐 false。",
+            "默认 true=等合成完成后返回视频地址。false=提交后立即返回 compositionId，用 xdesign_get_video { projectId, compositionId } 轮询——长视频/严格超时环境推荐 false。",
         },
         ...OUTPUT_OPTION_PROPS,
       },
@@ -534,9 +534,9 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_update_shots",
+    name: "xdesign_update_shots",
     description:
-      "单句精修：只改指定分镜的台词/画面描述/运镜，不动其他镜头——配合 clipforge_gate / clipforge_qc 的反馈做点改（如「第3镜台词拖」），改完重新 clipforge_compose 出片即可，不必整篇重生成（重生成会丢掉判官团已做的重写）。建议改完台词可再跑一次判官（重新 compose 前无强制要求）。不需要 LLM。",
+      "单句精修：只改指定分镜的台词/画面描述/运镜，不动其他镜头——配合 xdesign_gate / xdesign_qc 的反馈做点改（如「第3镜台词拖」），改完重新 xdesign_compose 出片即可，不必整篇重生成（重生成会丢掉判官团已做的重写）。建议改完台词可再跑一次判官（重新 compose 前无强制要求）。不需要 LLM。",
     inputSchema: {
       type: "object",
       properties: {
@@ -561,12 +561,12 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_list_voices",
+    name: "xdesign_list_voices",
     description: "列出可用的免费 Edge TTS 多语言音色（中/英/日/韩/西）。返回音色数组（value/label/gender/lang）与默认音色，create_video / compose 的 voice 参数只能从这里选。不需要 LLM。",
     inputSchema: { type: "object", properties: {} },
   },
   {
-    name: "clipforge_get_video",
+    name: "xdesign_get_video",
     description:
       "查询某项目合成的视频结果，不触发重新合成——用于轮询 create_video/compose 的异步产物或取回此前做过的视频。传 compositionId 可查指定那一次合成（并发合成时防串片）；缺省查最新一次。返回状态（composing/done/failed/none）与可下载的 mp4 地址。不需要 LLM。",
     inputSchema: {
@@ -579,18 +579,18 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_trends",
+    name: "xdesign_trends",
     description:
-      "拉某地区每日热搜，建议「该做什么主题」。返回话题数组（含热度 + 相关新闻背景），条目可直接当 clipforge_create_video 的 topic。免 Key，不需要 LLM。",
+      "拉某地区每日热搜，建议「该做什么主题」。返回话题数组（含热度 + 相关新闻背景），条目可直接当 xdesign_create_video 的 topic。免 Key，不需要 LLM。",
     inputSchema: {
       type: "object",
       properties: { geo: { type: "string", description: "地区两字母码，如 US/JP/GB，默认 US（en 系国家覆盖最全）" } },
     },
   },
   {
-    name: "clipforge_import_script",
+    name: "xdesign_import_script",
     description:
-      "把你已经写好的整段旁白导入某项目，自动切成分镜（免 AI 生成），之后用 clipforge_compose 出片。配合本地素材即「自带稿子+自带素材」全自主成片。返回 scriptId 与切出的分镜数。不需要 LLM。",
+      "把你已经写好的整段旁白导入某项目，自动切成分镜（免 AI 生成），之后用 xdesign_compose 出片。配合本地素材即「自带稿子+自带素材」全自主成片。返回 scriptId 与切出的分镜数。不需要 LLM。",
     inputSchema: {
       type: "object",
       properties: {
@@ -602,9 +602,9 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_dub",
+    name: "xdesign_dub",
     description:
-      "把某项目当前脚本翻成目标语种、存为译制版（出海：同片换语种发不同市场，画面不变只换声音字幕）。返回推荐音色，再用 clipforge_compose 传该 voice 出译制版。需要 LLM 环境变量。",
+      "把某项目当前脚本翻成目标语种、存为译制版（出海：同片换语种发不同市场，画面不变只换声音字幕）。返回推荐音色，再用 xdesign_compose 传该 voice 出译制版。需要 LLM 环境变量。",
     inputSchema: {
       type: "object",
       properties: {
@@ -615,7 +615,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_cover",
+    name: "xdesign_cover",
     description:
       "从某项目最新成片抽一帧 + 叠加大标题生成封面图/缩略图（提升点击率）。返回封面 PNG 地址。需先合成过视频。不需要 LLM。",
     inputSchema: {
@@ -630,9 +630,9 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_shop_qr",
+    name: "xdesign_shop_qr",
     description:
-      "为某项目的商品链接生成「扫码购买」二维码 PNG（适合私域分发：微信群/朋友圈/详情页）。编码的链接自动打 UTM 追踪参数（utm_source=平台、campaign=clipforge）。返回二维码 PNG 地址与实际编码的 shopLink；指定国内平台时返回 warning 提示站外导流风险（抖音等平台处罚成片内二维码，独立 PNG 不受影响）。项目需已有商品链接（ingest 商品链接会自动保留），或用 url 传入。不需要 LLM。",
+      "为某项目的商品链接生成「扫码购买」二维码 PNG（适合私域分发：微信群/朋友圈/详情页）。编码的链接自动打 UTM 追踪参数（utm_source=平台、campaign=xdesign）。返回二维码 PNG 地址与实际编码的 shopLink；指定国内平台时返回 warning 提示站外导流风险（抖音等平台处罚成片内二维码，独立 PNG 不受影响）。项目需已有商品链接（ingest 商品链接会自动保留），或用 url 传入。不需要 LLM。",
     inputSchema: {
       type: "object",
       properties: {
@@ -645,7 +645,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_end_card",
+    name: "xdesign_end_card",
     description:
       "把「扫码购买」二维码烧进某项目最新成片的片尾最后几秒（后处理，不改合成管线），引导扫码转化。⚠️ 站外导流风险：platform=douyin 默认拒绝（抖音 2026-07 起成片内二维码首违关橱窗 7 天、二违永久收回带货权限，force=true 可强制）；其他国内平台会生成但返回 warning；tiktok/reels/shorts 无此风险。二维码编码项目商品链接（UTM 追踪）。返回处理后的新 mp4 地址与 shopLink（不覆盖原片），必要时含 warning。需先合成过视频、且项目有商品链接（或用 url 传入）。CTA 文字默认关闭（易与视频自带贴片重叠），可 ctaText 开启。不需要 LLM。",
     inputSchema: {
@@ -665,7 +665,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_export_platform",
+    name: "xdesign_export_platform",
     description:
       "把某项目成片按目标平台规格导出（后处理重编码，不改合成管线）：按平台画幅选择模糊填充、黑边留白或指定位置裁切 + 按平台编码预算限制码率（CRF+VBV 双约束，抖音 6000kbps / Reels 5000 / 其余 8000）+ 导出后 ffprobe 实测回读，返回「实测码率 vs 编码目标」双语报告（report.withinCap 仅表示符合本地编码预算，平台仍可能重新编码）。默认使用最新一次成功合成；可传 compositionId 固定某次成功合成，便于批量/审计复现。支持 douyin|kuaishou|xiaohongshu|shipinhao|tiktok|reels|shorts。需先合成过视频。不需要 LLM。",
     inputSchema: {
@@ -686,7 +686,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_qc",
+    name: "xdesign_qc",
     description:
       "对某项目最新成片跑自动质检（后处理，不改合成管线）：流完整性/时长/分辨率校验 + 黑屏(blackdetect)/长静音(silencedetect)/响度漂移(EBU R128 对 -14 LUFS)/画面冻结检测，返回结构化双语报告（status: ok|warn|fail + 逐项 checks）。批量出片后发布前把关用：fail 的片子别直接发。需先合成过视频。不需要 LLM。",
     inputSchema: {
@@ -699,7 +699,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_master",
+    name: "xdesign_master",
     description:
       "分析成片真实拼接点前后的亮度/色度/饱和度差异，并测量整片 EBU R128 响度。默认 apply=false，只返回证据与建议：不改文件、不调用模型、不会产生模型费用。apply=true 时必须显式选择 normalizeAudio 或 deflicker，并创建新的非破坏母版版本，不覆盖原片；normalizeAudio 使用两遍响度标准化，deflicker 会重编码画面且可能抹平纹理，只应在确认画面存在时间闪烁时启用。",
     inputSchema: {
@@ -711,13 +711,13 @@ const TOOLS = [
         normalizeAudio: { type: "boolean", description: "两遍 EBU R128 响度标准化到 -14 LUFS；仅 apply=true 时执行" },
         deflicker: { type: "boolean", description: "时间去闪烁，会重编码画面；仅确认存在闪烁且 apply=true 时启用" },
         label: { type: "string", description: "新母版版本名称，最长 60 字符" },
-        wait: { type: "boolean", description: "apply=true 时默认等待完成；false 立即返回 compositionId，之后用 clipforge_get_video 精确轮询" },
+        wait: { type: "boolean", description: "apply=true 时默认等待完成；false 立即返回 compositionId，之后用 xdesign_get_video 精确轮询" },
       },
       required: ["projectId"],
     },
   },
   {
-    name: "clipforge_gate",
+    name: "xdesign_gate",
     description:
       "发布门禁（交付/发布前必跑的一键聚合检查）：脚本发布就绪（广告法风险词/开场钩子/时长/CTA/前3秒亮品）+ 成片质检（黑屏/静音/响度/流完整性）+ 素材授权（商用风险/署名要求）三层一次跑完，返回单一 status: pass|warn|fail 与逐项双语说明（report.items[].problems 列具体问题）。语义：fail=有必须修复的问题，先修复再交付；warn=需人工确认的风险（许可复核/署名），交付时必须把这些风险明示给用户；pass=自动检查无拦截项。strict=true 时 warn 也使返回的 ok 为 false。不需要 LLM。",
     inputSchema: {
@@ -731,7 +731,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_credits",
+    name: "xdesign_credits",
     description:
       "导出某项目的素材授权清单：逐镜溯源（来源/作者/许可）+ 商用风险分级（NC/ND/未知许可标记「需人工复核」）+ CC BY 素材的可直接粘贴署名行 + BGM 授权。投流/广告审核要授权凭证时用，或发布前自查素材商用安全。返回结构化 JSON（summary.commercialSafe 表示是否无风险项）。不需要 LLM。",
     inputSchema: {
@@ -743,7 +743,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_native_feel",
+    name: "xdesign_native_feel",
     description:
       "把某项目最新成片重渲成「原生实拍感」（后处理，不改合成管线）：手持微抖动（确定性正弦驱动，可用 seed 让 A/B 变体动线不同）+ 轻颗粒 + 轻微去精致化调色。应对 2026 平台对「过度精致 AI 感」内容的降权，让 AI 成片更像手机实拍。返回处理后的新 mp4 地址（不覆盖原片）。需先合成过视频。不需要 LLM。",
     inputSchema: {
@@ -759,7 +759,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_preview_gif",
+    name: "xdesign_preview_gif",
     description:
       "从某项目最新成片切一小段转成循环 GIF 预览（分享 / 嵌入 / 列表 hover 用）。返回 GIF 地址。需先合成过视频。不需要 LLM。",
     inputSchema: {
@@ -774,7 +774,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_contact_sheet",
+    name: "xdesign_contact_sheet",
     description:
       "把某项目最新成片渲成一张速览图 PNG：默认 smart 模式按真实场景切换抽帧——拼接点缩略图带红框、波形时间轴上红线标出所有检测到的切点，一眼看出黑屏/字幕遮挡/拼接突兀/爆音/静音尾巴。返回速览图 PNG 地址、切点秒数组 cuts、抽帧时刻 frameTimes（proxy=true 时另含审片小样地址）。合成后建议调用并查看这张图再告知用户成片可用。proxy=true 额外生成短边≤720、烧录时间码的审片小样 mp4，便于人工按精确时刻反馈。需先合成过视频。不需要 LLM。",
     inputSchema: {
@@ -790,7 +790,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_export_subtitle",
+    name: "xdesign_export_subtitle",
     description:
       "导出某项目脚本字幕为 SRT 或 WebVTT（二次剪辑 / 平台原生字幕 / 无障碍）。返回字幕文本内容（subtitle 字段，可直接存为 .srt/.vtt 文件）。不需要 LLM。",
     inputSchema: {
@@ -803,7 +803,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_revise_subtitles",
+    name: "xdesign_revise_subtitles",
     description: "按成片的实际剪点改字幕或价格，复用原镜头，新增模型费用 $0.00。返回 SRT、VTT、剪映草稿与 revision-diff.json。不会更改原片、配音或脚本。先 dryRun=true 预览，edits=[] 可读取当前字幕。",
     inputSchema: {
       type: "object",
@@ -826,8 +826,8 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_find_clips",
-    description: "从已转写素材按原话、句末和停顿查找短片段。纯本地只读，不调用模型、不生成视频。返回每段原话、sourceRange、plan 和 latestRevision；可把候选 plan 交给 clipforge_transcript_edit 预演，确认后生成新版本。按字面匹配原话并使用时间规则整理建议。",
+    name: "xdesign_find_clips",
+    description: "从已转写素材按原话、句末和停顿查找短片段。纯本地只读，不调用模型、不生成视频。返回每段原话、sourceRange、plan 和 latestRevision；可把候选 plan 交给 xdesign_transcript_edit 预演，确认后生成新版本。按字面匹配原话并使用时间规则整理建议。",
     inputSchema: {
       type: "object",
       properties: {
@@ -841,7 +841,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_transcript_inspect",
+    name: "xdesign_transcript_inspect",
     description:
       "检查一条已导入原片的本地逐字稿和当前剪辑版本。分页返回稳定词 ID、时间戳、latestRevision/latestPlan 和最新执行状态；不修改任何数据。长逐字稿用 offset/limit 分页读取。",
     inputSchema: {
@@ -856,7 +856,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_transcript_edit",
+    name: "xdesign_transcript_edit",
     description:
       "预演或应用文字剪辑计划。默认 apply=false，只返回删除词数、区间、缩短时长和下一 revision，不写库也不渲染；只有用户明确确认后才传 apply=true。正式应用必须携带 inspect 返回的 baseRevision 和稳定 operationId，重复 operationId 幂等，不覆盖原片或旧版本。",
     inputSchema: {
@@ -873,9 +873,9 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_timeline_export",
+    name: "xdesign_timeline_export",
     description:
-      "把文字剪辑计划导出为专业时间线。OTIO 保留可编辑视频/音频切片，EDL 用于传统 NLE 交换，CSV 用于人工审阅；只返回文件内容和元数据，不写库、不渲染、不包含本机绝对路径。先用 clipforge_transcript_inspect 获取 latestPlan，修改后可先用 transcript_edit dry-run 审阅。",
+      "把文字剪辑计划导出为专业时间线。OTIO 保留可编辑视频/音频切片，EDL 用于传统 NLE 交换，CSV 用于人工审阅；只返回文件内容和元数据，不写库、不渲染、不包含本机绝对路径。先用 xdesign_transcript_inspect 获取 latestPlan，修改后可先用 transcript_edit dry-run 审阅。",
     inputSchema: {
       type: "object",
       properties: {
@@ -889,7 +889,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_carousel",
+    name: "xdesign_carousel",
     description:
       "把某项目脚本渲成小红书图文卡片（标题卡 + 逐条要点卡，渐变底，默认 3:4），返回各卡片图地址。视频之外的图文输出。不需要 LLM。",
     inputSchema: {
@@ -904,7 +904,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_compile_variant_matrix",
+    name: "xdesign_compile_variant_matrix",
     description:
       "1-Reference → N×M A/B 变体矩阵编译器（v0.12.0）：按 Hook × Voice × Language × CTA 组合批量生成带标签测试变体，内置预算上限（budgetCapUsd）保护。默认 dryRun=true 只返回编译计划、变体总数与预估成本/耗时，不渲染不扣费；确认后再传 dryRun=false 执行。",
     inputSchema: {
@@ -913,11 +913,11 @@ const TOOLS = [
         projectId: PROJECT_ID_PROP,
         scriptId: { type: "string", description: "可选脚本变体 ID；缺省使用当前选中脚本" },
         hooks: { type: "array", items: { type: "string" }, description: "开场钩子变体列表（钩子文案或钩子类型 ID）" },
-        voices: { type: "array", items: { type: "string" }, description: "配音音色列表（来自 clipforge_list_voices）" },
+        voices: { type: "array", items: { type: "string" }, description: "配音音色列表（来自 xdesign_list_voices）" },
         languages: { type: "array", items: { type: "string" }, description: "目标语种列表（如 ['zh', 'en', 'fr', 'de']）" },
         ctas: { type: "array", items: { type: "string" }, description: "片尾 / 口播 CTA 变体列表" },
         captionPresets: { type: "array", items: { type: "string", enum: CAPTION_PRESETS }, description: "可选字幕样式变体列表" },
-        overlayPreset: { type: "string", enum: OVERLAY_PRESET_IDS, description: "可选代码渲染电商信息卡预设（见 clipforge_list_ecommerce_overlay_presets）" },
+        overlayPreset: { type: "string", enum: OVERLAY_PRESET_IDS, description: "可选代码渲染电商信息卡预设（见 xdesign_list_ecommerce_overlay_presets）" },
         budgetCapUsd: { type: "number", minimum: 0, description: "本次矩阵编译的最高预算上限（USD）；超预算时在干跑/提交前拦截" },
         budgetStrategy: { type: "string", enum: ["prune", "reject"], description: "超预算策略：prune（默认，裁剪至预算内）或 reject（直接拒绝执行）" },
         estimatedUnitCostUsd: { type: "number", minimum: 0, description: "单条变体预估费用（USD，默认 0.15）" },
@@ -929,7 +929,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_export_jianying_draft",
+    name: "xdesign_export_jianying_draft",
     description:
       "导出剪映专业版 / CapCut Desktop 可编辑草稿包（v0.12.0）：保留分镜时间线、独立可编辑字幕轨、分离人声/BGM 音轨与电商贴片元数据，不覆盖原成片。需先合成过视频或存在有效项目素材。不需要 LLM。",
     inputSchema: {
@@ -947,7 +947,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_probe_video_relay",
+    name: "xdesign_probe_video_relay",
     description:
       "自定义视频中转站 / 聚合网关一键探测诊断（v0.12.0，解决 #59）：非破坏性探测目标网关的 /models 列表与视频任务接口形态（OpenAI 兼容 / Atlas / fal / Ark / ComfyUI 等），不提交任何计费任务，也不回显 API Key。不需要 LLM。",
     inputSchema: {
@@ -966,9 +966,9 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_list_ecommerce_overlay_presets",
+    name: "xdesign_list_ecommerce_overlay_presets",
     description:
-      "返回 ClipForge 的 10 款确定性代码渲染电商信息卡预设（含 5 款动效新卡：price-drop-slam / live-comment-box / ticking-checklist / tactile-receipt / before-after-wipe，支持 slide-up/pop-in/fade 入场动效与三层前景景深遮罩）以及跨仓库统一的 shot-manifest.json v1.0 协议规范。纯本地元数据工具，无需网络请求，不需要 LLM。",
+      "返回 Xdesign 的 10 款确定性代码渲染电商信息卡预设（含 5 款动效新卡：price-drop-slam / live-comment-box / ticking-checklist / tactile-receipt / before-after-wipe，支持 slide-up/pop-in/fade 入场动效与三层前景景深遮罩）以及跨仓库统一的 shot-manifest.json v1.0 协议规范。纯本地元数据工具，无需网络请求，不需要 LLM。",
     inputSchema: {
       type: "object",
       properties: {
@@ -985,9 +985,9 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_export_review_page",
+    name: "xdesign_export_review_page",
     description:
-      "导出离线审片包（review.html、final.mp4、review-meta.json）：内置抖音/TikTok/小红书/Reels/Shorts 安全区开关、QC 与 GB45438 合规徽章、分镜跳转列表与点击画面标柱生成可复制 Claude Code / clipforge-mcp 修订补丁。不需要 LLM。",
+      "导出离线审片包（review.html、final.mp4、review-meta.json）：内置抖音/TikTok/小红书/Reels/Shorts 安全区开关、QC 与 GB45438 合规徽章、分镜跳转列表与点击画面标柱生成可复制 Claude Code / xdesign-mcp 修订补丁。不需要 LLM。",
     inputSchema: {
       type: "object",
       properties: {
@@ -1006,7 +1006,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_render_viral_dna",
+    name: "xdesign_render_viral_dna",
     description:
       "把结构化爆款拆解数据（含 6 类镜头模态、钩子心理学、每 10 秒切镜率/BPM、光影运镜与反推提示词）渲染为高信息密度 VIDEO.md，并同步转换为 shot-manifest.json v1.0 与可选 Seedance 2.5 / MiniMax H3 / Wan VACE 去原人物/去原品牌控制视频提取计划。纯本地零费用工具，无需网络与 LLM。",
     inputSchema: {
@@ -1038,7 +1038,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_beat_sync_plan",
+    name: "xdesign_beat_sync_plan",
     description:
       "零 AI 费用 BGM 踩点自动剪辑规划器：把分镜切点/贴片入场时间或分镜时长数组吸附到最近强节拍（默认 ±0.25s 容差），严格保证最短镜头时长与单调递增时间戳。支持传入实测节拍列表或按 BPM 生成节拍网格。纯本地工具，无需网络与 LLM。",
     inputSchema: {
@@ -1068,7 +1068,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_visual_critic_prompt",
+    name: "xdesign_visual_critic_prompt",
     description:
       "成片后多模态 VLM 视觉质检提示词与缺陷自动修复路由器：对比 [原商品图, 成片接触表] 与平台安全区（douyin/tiktok/xiaohongshu/reels/shorts）；若传入 vlmResponse，立即把 5 类缺陷分流为 $0 坐标重排补丁（overlay_covers_face / overlay_covers_product / safe_zone_breach / caption_clipped）与有界重生成修复建议（product_label_morph → video-repair-plan）。纯本地工具，无需网络与 LLM。",
     inputSchema: {
@@ -1097,7 +1097,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_export_shot_manifest",
+    name: "xdesign_export_shot_manifest",
     description:
       "把项目的当前选中脚本分镜与关联素材导出为跨仓库统一 shot-manifest.json v1.0（保留来源和扩展，分享前请检查本地素材路径与导出提示）。只读操作，不需要 LLM。",
     inputSchema: {
@@ -1112,7 +1112,7 @@ const TOOLS = [
     },
   },
   {
-    name: "clipforge_import_shot_manifest",
+    name: "xdesign_import_shot_manifest",
     description:
       "把跨仓库 shot-manifest.json v1.0（支持符合 v1.0 的外部来源）校验并导入为项目的新选中脚本分镜，同时自动关联便携式素材 URI（/api/files/... 或 https://...）。不需要 LLM。",
     inputSchema: {
@@ -1191,7 +1191,7 @@ async function handleCreateVideo(args) {
       footage: mediaType,
       footageFilled: `0/${fill.total}`,
       error:
-        "免费素材库没给这个主题配到任何画面，无法合成。换个更常见/更具体的主题，或为实例配 Pexels/Pixabay Key（CLIPFORGE_PEXELS_KEY）后重试。",
+        "免费素材库没给这个主题配到任何画面，无法合成。换个更常见/更具体的主题，或为实例配 Pexels/Pixabay Key（XDESIGN_PEXELS_KEY）后重试。",
     });
   }
 
@@ -1220,7 +1220,7 @@ async function handleCreateVideo(args) {
       shots: shots.length,
       ...(judgeRewrites ? { judgeRewrites } : {}),
       footageFilled: `${fill.filled}/${fill.total}`,
-      next: `合成已在后台进行。用 clipforge_get_video { projectId: "${projectId}", compositionId: "${compositionId}" } 轮询取片。`,
+      next: `合成已在后台进行。用 xdesign_get_video { projectId: "${projectId}", compositionId: "${compositionId}" } 轮询取片。`,
     });
   }
   const composition = await pollCompose(projectId, { compositionId });
@@ -1241,7 +1241,7 @@ async function handleCreateVideo(args) {
     ...(fill.sameSourceHits ? { sameSourceShots: fill.sameSourceHits } : {}),
     videoUrl: absVideoUrl(composition),
     status: composition.status,
-    hint: "videoUrl 可直接下载/播放（mp4）。在 ClipForge 网页 /project/" + projectId + "/export 可进一步多平台导出。",
+    hint: "videoUrl 可直接下载/播放（mp4）。在 Xdesign 网页 /project/" + projectId + "/export 可进一步多平台导出。",
   });
 }
 
@@ -1266,7 +1266,7 @@ async function handleGenerateScript(args) {
       voiceover: s.voiceover,
       stockKeywords: s.stockKeywords ?? [],
     })),
-    next: "用 clipforge_compose { projectId } 出片。",
+    next: "用 xdesign_compose { projectId } 出片。",
   });
 }
 
@@ -1332,7 +1332,7 @@ async function handleCompose(args) {
       projectId,
       compositionId,
       status: "composing",
-      next: `合成已在后台进行。用 clipforge_get_video { projectId: "${projectId}", compositionId: "${compositionId}" } 轮询取片。`,
+      next: `合成已在后台进行。用 xdesign_get_video { projectId: "${projectId}", compositionId: "${compositionId}" } 轮询取片。`,
     });
   }
   const composition = await pollCompose(projectId, { compositionId });
@@ -1369,7 +1369,7 @@ async function handleUpdateShots(args) {
     projectId,
     scriptId,
     updatedShots: patches.map((sh) => sh.shotId),
-    next: `已改 ${patches.length} 个分镜。重新 clipforge_compose { projectId: "${projectId}" } 出片使修改生效。`,
+    next: `已改 ${patches.length} 个分镜。重新 xdesign_compose { projectId: "${projectId}" } 出片使修改生效。`,
   });
 }
 
@@ -1387,7 +1387,7 @@ async function handleGetVideo(args) {
   const query = compositionId ? `?compositionId=${encodeURIComponent(compositionId)}` : "";
   const { composition } = await api(`/api/project/${projectId}/compose${query}`);
   if (!composition) {
-    return ok({ ok: true, projectId, status: "none", videoUrl: null, hint: "该项目还没有合成记录，用 clipforge_compose 出片。" });
+    return ok({ ok: true, projectId, status: "none", videoUrl: null, hint: "该项目还没有合成记录，用 xdesign_compose 出片。" });
   }
   return ok({
     ok: true,
@@ -1409,7 +1409,7 @@ async function handleIngestProduct(args) {
     product: data.product ?? null,
     productImages: data.productImages ?? [],
     hint: data.projectId
-      ? "已建带货项目并抓取商品图。下一步：用 clipforge_product_script 直接从链接生成带货脚本（需 LLM），或 clipforge_compose 出片。"
+      ? "已建带货项目并抓取商品图。下一步：用 xdesign_product_script 直接从链接生成带货脚本（需 LLM），或 xdesign_compose 出片。"
       : "仅解析、未建项目（createProject=false）。",
   });
 }
@@ -1465,7 +1465,7 @@ async function handleProductScript(args) {
         stockKeywords: sh.stockKeywords ?? [],
       })),
     })),
-    next: `已生成 ${scripts.length} 套带货脚本（默认选中第一套）。下一步用 clipforge_compose { projectId: "${projectId}" } 配画面+配音+合成出片。`,
+    next: `已生成 ${scripts.length} 套带货脚本（默认选中第一套）。下一步用 xdesign_compose { projectId: "${projectId}" } 配画面+配音+合成出片。`,
   });
 }
 
@@ -1486,7 +1486,7 @@ async function handleImportScript(args) {
     method: "POST",
     body: { script, title: typeof args.title === "string" ? args.title : undefined },
   });
-  return ok({ ok: true, projectId, scriptId: res.scriptId, shots: res.shots, next: "用 clipforge_compose { projectId } 出片。" });
+  return ok({ ok: true, projectId, scriptId: res.scriptId, shots: res.shots, next: "用 xdesign_compose { projectId } 出片。" });
 }
 
 // Dub: translate the current script into another language (needs LLM)
@@ -1503,7 +1503,7 @@ async function handleDub(args) {
     targetLang,
     scriptId: res.scriptId,
     recommendedVoice: res.recommendedVoice ?? null,
-    next: `用 clipforge_compose { projectId, voice: "${res.recommendedVoice || "<目标语种音色>"}" } 出译制版。`,
+    next: `用 xdesign_compose { projectId, voice: "${res.recommendedVoice || "<目标语种音色>"}" } 出译制版。`,
   });
 }
 
@@ -1601,7 +1601,7 @@ async function handleMaster(args) {
       status: res.status,
       analysis: res.analysis ?? null,
       options: res.options ?? null,
-      next: `母版正在后台生成。用 clipforge_get_video { projectId: "${projectId}", compositionId: "${res.compositionId}" } 轮询取片。`,
+      next: `母版正在后台生成。用 xdesign_get_video { projectId: "${projectId}", compositionId: "${res.compositionId}" } 轮询取片。`,
     });
   }
   const composition = await pollCompose(projectId, { compositionId: res.compositionId });
@@ -1744,8 +1744,8 @@ async function handleTranscriptInspect(args) {
     ok: true,
     ...result,
     next: result.transcript?.hasMore
-      ? `继续读取 offset=${result.transcript.wordOffset + result.transcript.words.length}；修改完整 plan 后先调用 clipforge_transcript_edit（apply=false）预演。`
-      : "修改完整 plan 后先调用 clipforge_transcript_edit（apply=false）预演；向用户展示 diff，确认后才 apply=true。",
+      ? `继续读取 offset=${result.transcript.wordOffset + result.transcript.words.length}；修改完整 plan 后先调用 xdesign_transcript_edit（apply=false）预演。`
+      : "修改完整 plan 后先调用 xdesign_transcript_edit（apply=false）预演；向用户展示 diff，确认后才 apply=true。",
   });
 }
 
@@ -1753,7 +1753,7 @@ async function handleTranscriptEdit(args) {
   const projectId = String(args.projectId || "").trim();
   const mediaId = String(args.mediaId || "").trim();
   if (!projectId || !mediaId) throw new Error("projectId 和 mediaId 不能为空");
-  if (!Number.isInteger(args.baseRevision) || Number(args.baseRevision) < 0) throw new Error("baseRevision 必须来自 clipforge_transcript_inspect");
+  if (!Number.isInteger(args.baseRevision) || Number(args.baseRevision) < 0) throw new Error("baseRevision 必须来自 xdesign_transcript_inspect");
   if (!args.plan || typeof args.plan !== "object") throw new Error("plan 不能为空");
   const apply = args.apply === true;
   const operationId = typeof args.operationId === "string" ? args.operationId.trim() : "";
@@ -1774,7 +1774,7 @@ async function handleTranscriptEdit(args) {
     mediaId,
     ...result,
     next: apply
-      ? "剪辑版本已提交；用 clipforge_transcript_inspect 查看 latestEdit.status，完成后再做 QC。"
+      ? "剪辑版本已提交；用 xdesign_transcript_inspect 查看 latestEdit.status，完成后再做 QC。"
       : "这是 dry-run，尚未写库或渲染。把 proposal.diff/summary 展示给用户；明确确认后用同一 plan、baseRevision 与 proposal.operationId 调用 apply=true。",
   });
 }
@@ -1854,7 +1854,7 @@ async function handleCompileVariantMatrix(args) {
   const next = dryRun
     ? "当前为 dryRun 预演，未渲染未扣费。确认变体数量与预算上限后，传 dryRun: false 正式执行。"
     : executed && queuedJobs.length > 0
-      ? `已实际入队 ${queuedJobs.length} 条变体合成任务（见 queuedJobs[].compositionId）；可用 clipforge_get_video 或导出页查看每条变体产出。`
+      ? `已实际入队 ${queuedJobs.length} 条变体合成任务（见 queuedJobs[].compositionId）；可用 xdesign_get_video 或导出页查看每条变体产出。`
       : `仅完成变体矩阵编译（mode=${mode}，未启动任何渲染任务${res.executionNotice ? `：${res.executionNotice}` : ""}）。请先确认项目已生成素材后再执行。`;
   return ok({
     ok: res.ok !== false && res.success !== false,
@@ -2043,7 +2043,7 @@ async function handleRenderViralDna(args) {
 
   const mdLines = [
     "---",
-    "schema: clipforge-viral-dna/1.0",
+    "schema: xdesign-viral-dna/1.0",
     `title: ${JSON.stringify(title)}`,
     `platform: ${platform}`,
     `aspect_ratio: ${aspectRatio}`,
@@ -2106,7 +2106,7 @@ async function handleRenderViralDna(args) {
 
   const shotManifest = {
     schema_version: "1.0",
-    source_tool: "clipforge",
+    source_tool: "xdesign",
     fps,
     aspect_ratio: aspectRatio,
     tracks: [
@@ -2276,8 +2276,8 @@ async function handleVisualCriticPrompt(args) {
   const isZh = args.locale === "zh";
 
   const systemPrompt = isZh
-    ? "你是 ClipForge 成片视觉质检官。对比 Image 1（商品原图）与 Image 2（成片接触表），仅使用 5 种缺陷码输出 JSON：overlay_covers_face, overlay_covers_product, safe_zone_breach, product_label_morph, caption_clipped。"
-    : "You are ClipForge's Post-Compose VLM Frame Critic. Compare Image 1 (originalProductPhoto) vs Image 2 (renderedContactSheet) and emit strict JSON using only these 5 defect codes: overlay_covers_face, overlay_covers_product, safe_zone_breach, product_label_morph, caption_clipped.";
+    ? "你是 Xdesign 成片视觉质检官。对比 Image 1（商品原图）与 Image 2（成片接触表），仅使用 5 种缺陷码输出 JSON：overlay_covers_face, overlay_covers_product, safe_zone_breach, product_label_morph, caption_clipped。"
+    : "You are Xdesign's Post-Compose VLM Frame Critic. Compare Image 1 (originalProductPhoto) vs Image 2 (renderedContactSheet) and emit strict JSON using only these 5 defect codes: overlay_covers_face, overlay_covers_product, safe_zone_breach, product_label_morph, caption_clipped.";
 
   const userPrompt = [
     `Target platform: ${platform} (${dimensions.width}x${dimensions.height})`,
@@ -2385,71 +2385,71 @@ async function handleImportShotManifest(args) {
     ok: res.success !== false,
     projectId,
     ...res,
-    next: `已将 shot-manifest v${res.schemaVersion || "1.0"} 导入为脚本 ${res.scriptId}（${res.shotsCount ?? 0} 镜）；接下来可用 clipforge_compose 出片或用 clipforge_compile_variant_matrix 生成 A/B 变体矩阵。`,
+    next: `已将 shot-manifest v${res.schemaVersion || "1.0"} 导入为脚本 ${res.scriptId}（${res.shotsCount ?? 0} 镜）；接下来可用 xdesign_compose 出片或用 xdesign_compile_variant_matrix 生成 A/B 变体矩阵。`,
   });
 }
 
 const HANDLERS = {
-  clipforge_create_video: handleCreateVideo,
-  clipforge_ingest_product: handleIngestProduct,
-  clipforge_product_script: handleProductScript,
-  clipforge_generate_script: handleGenerateScript,
-  clipforge_search_stock: handleSearchStock,
-  clipforge_list_projects: handleListProjects,
-  clipforge_compose: handleCompose,
-  clipforge_update_shots: handleUpdateShots,
-  clipforge_list_voices: handleListVoices,
-  clipforge_get_video: handleGetVideo,
-  clipforge_trends: handleTrends,
-  clipforge_import_script: handleImportScript,
-  clipforge_dub: handleDub,
-  clipforge_cover: handleCover,
-  clipforge_shop_qr: handleShopQr,
-  clipforge_end_card: handleEndCard,
-  clipforge_export_platform: handleExportPlatform,
-  clipforge_qc: handleQc,
-  clipforge_master: handleMaster,
-  clipforge_gate: handleGate,
-  clipforge_credits: handleCredits,
-  clipforge_native_feel: handleNativeFeel,
-  clipforge_preview_gif: handlePreviewGif,
-  clipforge_contact_sheet: handleContactSheet,
-  clipforge_export_subtitle: handleExportSubtitle,
-  clipforge_revise_subtitles: handleReviseSubtitles,
-  clipforge_transcript_inspect: handleTranscriptInspect,
-  clipforge_find_clips: handleFindClips,
-  clipforge_transcript_edit: handleTranscriptEdit,
-  clipforge_timeline_export: handleTimelineExport,
-  clipforge_carousel: handleCarousel,
-  clipforge_compile_variant_matrix: handleCompileVariantMatrix,
-  clipforge_export_jianying_draft: handleExportJianyingDraft,
-  clipforge_probe_video_relay: handleProbeVideoRelay,
-  clipforge_list_ecommerce_overlay_presets: handleListEcommerceOverlayPresets,
-  clipforge_export_shot_manifest: handleExportShotManifest,
-  clipforge_import_shot_manifest: handleImportShotManifest,
-  clipforge_export_review_page: handleExportReviewPage,
-  clipforge_render_viral_dna: handleRenderViralDna,
-  clipforge_beat_sync_plan: handleBeatSyncPlan,
-  clipforge_visual_critic_prompt: handleVisualCriticPrompt,
+  xdesign_create_video: handleCreateVideo,
+  xdesign_ingest_product: handleIngestProduct,
+  xdesign_product_script: handleProductScript,
+  xdesign_generate_script: handleGenerateScript,
+  xdesign_search_stock: handleSearchStock,
+  xdesign_list_projects: handleListProjects,
+  xdesign_compose: handleCompose,
+  xdesign_update_shots: handleUpdateShots,
+  xdesign_list_voices: handleListVoices,
+  xdesign_get_video: handleGetVideo,
+  xdesign_trends: handleTrends,
+  xdesign_import_script: handleImportScript,
+  xdesign_dub: handleDub,
+  xdesign_cover: handleCover,
+  xdesign_shop_qr: handleShopQr,
+  xdesign_end_card: handleEndCard,
+  xdesign_export_platform: handleExportPlatform,
+  xdesign_qc: handleQc,
+  xdesign_master: handleMaster,
+  xdesign_gate: handleGate,
+  xdesign_credits: handleCredits,
+  xdesign_native_feel: handleNativeFeel,
+  xdesign_preview_gif: handlePreviewGif,
+  xdesign_contact_sheet: handleContactSheet,
+  xdesign_export_subtitle: handleExportSubtitle,
+  xdesign_revise_subtitles: handleReviseSubtitles,
+  xdesign_transcript_inspect: handleTranscriptInspect,
+  xdesign_find_clips: handleFindClips,
+  xdesign_transcript_edit: handleTranscriptEdit,
+  xdesign_timeline_export: handleTimelineExport,
+  xdesign_carousel: handleCarousel,
+  xdesign_compile_variant_matrix: handleCompileVariantMatrix,
+  xdesign_export_jianying_draft: handleExportJianyingDraft,
+  xdesign_probe_video_relay: handleProbeVideoRelay,
+  xdesign_list_ecommerce_overlay_presets: handleListEcommerceOverlayPresets,
+  xdesign_export_shot_manifest: handleExportShotManifest,
+  xdesign_import_shot_manifest: handleImportShotManifest,
+  xdesign_export_review_page: handleExportReviewPage,
+  xdesign_render_viral_dna: handleRenderViralDna,
+  xdesign_beat_sync_plan: handleBeatSyncPlan,
+  xdesign_visual_critic_prompt: handleVisualCriticPrompt,
 };
 
-// Unprefixed aliases for the v0.12.0+ tools so callers referencing either short or clipforge_-prefixed names work seamlessly
+// Unprefixed aliases for the v0.12.0+ tools so callers referencing either short or xdesign_-prefixed names work seamlessly
 const TOOL_ALIASES = {
-  compile_variant_matrix: "clipforge_compile_variant_matrix",
-  export_jianying_draft: "clipforge_export_jianying_draft",
-  probe_video_relay: "clipforge_probe_video_relay",
-  list_ecommerce_overlay_presets: "clipforge_list_ecommerce_overlay_presets",
-  export_shot_manifest: "clipforge_export_shot_manifest",
-  import_shot_manifest: "clipforge_import_shot_manifest",
-  export_review_page: "clipforge_export_review_page",
-  render_viral_dna: "clipforge_render_viral_dna",
-  beat_sync_plan: "clipforge_beat_sync_plan",
-  visual_critic_prompt: "clipforge_visual_critic_prompt",
+  compile_variant_matrix: "xdesign_compile_variant_matrix",
+  export_jianying_draft: "xdesign_export_jianying_draft",
+  probe_video_relay: "xdesign_probe_video_relay",
+  list_ecommerce_overlay_presets: "xdesign_list_ecommerce_overlay_presets",
+  export_shot_manifest: "xdesign_export_shot_manifest",
+  import_shot_manifest: "xdesign_import_shot_manifest",
+  export_review_page: "xdesign_export_review_page",
+  render_viral_dna: "xdesign_render_viral_dna",
+  beat_sync_plan: "xdesign_beat_sync_plan",
+  visual_critic_prompt: "xdesign_visual_critic_prompt",
 };
 
 // ---- Start MCP server ----
 const server = new Server(
-  { name: "Xdesign", version: "0.3.5" },
+  { name: "Xdesign", version: "0.4.0" },
   { capabilities: { tools: {} } },
 );
 
@@ -2475,4 +2475,4 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
 const transport = new StdioServerTransport();
 await server.connect(transport);
 // startup log goes to stderr (stdout is reserved for the MCP protocol)
-console.error(`ClipForge MCP server 已启动 · 目标实例 ${BASE_URL}`);
+console.error(`Xdesign MCP server 已启动 · 目标实例 ${BASE_URL}`);
