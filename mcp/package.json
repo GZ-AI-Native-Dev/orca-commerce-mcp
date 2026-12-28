@@ -1,13 +1,15 @@
 {
   "name": "clipforge-mcp",
-  "version": "0.1.6",
-  "description": "MCP server for ClipForge — drive the keyless AI 带货/short-video pipeline (create_video, generate_script, list_voices, get_video …) from Orca or any MCP client. Thin stdio wrapper over a running ClipForge instance; stock + Edge-TTS are keyless, only script generation needs an LLM key.",
+  "version": "0.3.5",
+  "mcpName": "io.github.xixihhhh/clipforge",
+  "description": "MCP server for ClipForge — drive the keyless AI short-video & e-commerce pipeline (41 tools: revise_subtitles, create_video, product_script, compile_variant_matrix, export_jianying_draft, export_review_page, render_viral_dna, beat_sync_plan, visual_critic_prompt, probe_video_relay …) from any MCP client.",
   "type": "module",
   "bin": {
     "clipforge-mcp": "clipforge-mcp.mjs"
   },
   "files": [
     "clipforge-mcp.mjs",
+    "server.json",
     "README.md",
     "LICENSE"
   ],
@@ -15,7 +17,7 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.29.0"
+    "@modelcontextprotocol/sdk": "^1.32.3"
   },
   "keywords": [
     "mcp",
@@ -30,15 +32,18 @@
     "text-to-video",
     "ffmpeg",
     "clipforge",
-    "orca"
+    "jianying",
+    "capcut",
+    "variant-matrix",
+    "openclaw"
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp",
+    "url": "https://github.com/xixihhhh/clipforge",
     "directory": "mcp"
   },
-  "homepage": "https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp/tree/main/mcp",
-  "bugs": "https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp/issues",
-  "license": "AGPL-3.0",
+  "homepage": "https://github.com/xixihhhh/clipforge/tree/main/mcp",
+  "bugs": "https://github.com/xixihhhh/clipforge/issues",
+  "license": "AGPL-3.0-only",
   "author": "xixihhhh"
 }
