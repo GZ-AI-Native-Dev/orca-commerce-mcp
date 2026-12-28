@@ -6,13 +6,13 @@
 
 ## English
 
-An Orca plugin that adds the **ClipForge** MCP server to the agents Orca launches. ClipForge is a local, open-source pipeline for e-commerce short-video ads: give it a product link or product photos, and it produces a vertical sales video — script, stock footage, voiceover, subtitles and composition — with quality gates before delivery.
+An Orca plugin that adds the **Xdesign** MCP server (the ClipForge MCP server) to the agents Orca launches. ClipForge is a local, open-source pipeline for e-commerce short-video ads: give it a product link or product photos, and it produces a vertical sales video — script, stock footage, voiceover, subtitles and composition — with quality gates before delivery.
 
-This repository contains the Orca plugin manifest (declarative, no plugin code) and the full upstream `clipforge-mcp` server (v0.3.5, 41 tools — no reduced subset) under [`mcp/`](mcp/) so the plugin and its server are versioned and released together, independently of any other ClipForge integration. When enabled, Orca offers the `clipforge` MCP server to its agents; the server itself is launched with `npx` from this repository's versioned release package.
+This repository contains the Orca plugin manifest (declarative, no plugin code) and the full upstream `clipforge-mcp` server (v0.3.5, 41 tools — no reduced subset) under [`mcp/`](mcp/) so the plugin and its server are versioned and released together, independently of any other ClipForge integration. When enabled, Orca offers the `Xdesign` MCP server to its agents; the server itself is launched with `npx` from this repository's versioned release package.
 
 ### Showcase
 
-Example outputs produced through the `clipforge` MCP tools. Click a clip name to play the finished video.
+Example outputs produced through the Xdesign MCP (`clipforge_*` tools). Click a clip name to play the finished video.
 
 **Talking-head sales video** — product link or product photos in, a 15–30s vertical ad with native lip sync and subtitles out.
 
@@ -61,7 +61,7 @@ Or run it from the [ClipForge](https://github.com/xixihhhh/clipforge) source (`p
 **From the Orca plugin directory** — search for **Commerce MCP for Orca** (or `orca-commerce-mcp`) in **Settings → Plugins** once the community listing is generated, or install directly from Git:
 
 1. Open **Settings → Plugins → Add plugin → From a Git URL…**
-2. Paste `https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp#v0.1.4`
+2. Paste `https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp#v0.1.5`
 3. Review the resolved version and commit, then choose **Install**
 
 Or with the Orca CLI:
@@ -77,12 +77,12 @@ On Linux the CLI is `orca-ide`.
 ### Use
 
 1. Make sure ClipForge is running at `http://localhost:3000` (or set `CLIPFORGE_BASE_URL`).
-2. Enable the plugin and approve the `clipforge` MCP server under **Settings → MCP servers → From plugins**.
+2. Enable the plugin and approve the `Xdesign` MCP server under **Settings → MCP servers → From plugins**.
 3. Ask an Orca agent to use ClipForge, for example:
 
 > Use clipforge to ingest this product link and create a 20-second vertical ad: `https://example.com/product`
 
-The agent gets these tools (MCP server `clipforge`, package `clipforge-mcp@0.3.5`, full upstream 41-tool set):
+The agent gets these tools (MCP server `Xdesign`, package `clipforge-mcp@0.3.5`, full upstream 41-tool set):
 
 | Area | Tools |
 | --- | --- |
@@ -93,7 +93,7 @@ The agent gets these tools (MCP server `clipforge`, package `clipforge-mcp@0.3.5
 | Overlays & variants | `clipforge_list_ecommerce_overlay_presets`, `clipforge_compile_variant_matrix`, `clipforge_render_viral_dna`, `clipforge_beat_sync_plan`, `clipforge_visual_critic_prompt` |
 | Exports & delivery | `clipforge_cover`, `clipforge_carousel`, `clipforge_shop_qr`, `clipforge_end_card`, `clipforge_dub`, `clipforge_export_subtitle`, `clipforge_export_platform`, `clipforge_trends`, `clipforge_export_jianying_draft`, `clipforge_export_review_page`, `clipforge_export_shot_manifest`, `clipforge_import_shot_manifest`, `clipforge_probe_video_relay` |
 
-The full upstream 41-tool set is included. Unprefixed aliases (for example `revise_subtitles`, `export_jianying_draft`) are also accepted at call time.
+The full upstream 41-tool set is included: every one of the 30 tools from the dsh-commerce-plugin MCP copy (`clipforge-mcp@0.1.6`) is still present with the same or expanded parameters, plus 11 newer tools. Unprefixed aliases (for example `revise_subtitles`, `export_jianying_draft`) are also accepted at call time.
 
 Every paid generation is meant to be confirmed with you by the agent before submission; stock footage (Openverse / Wikimedia Commons) and Edge TTS voiceover need no API key.
 
@@ -141,13 +141,13 @@ npm pack --pack-destination ../dist
 
 ## 中文
 
-本仓库是 **ClipForge** 的 Orca 插件：启用后，Orca 会把 `clipforge` MCP 服务提供给其启动的 agent，让 agent 能调用本地 ClipForge 流水线——给一个商品链接或商品图，生成带货短视频（脚本、免费素材、配音、字幕、合成、质检与平台导出）。
+本仓库是 **ClipForge** 的 Orca 插件：启用后，Orca 会把 **Xdesign** MCP 服务提供给其启动的 agent，让 agent 能调用本地 ClipForge 流水线——给一个商品链接或商品图，生成带货短视频（脚本、免费素材、配音、字幕、合成、质检与平台导出）。
 
-本仓库包含 Orca 插件清单（`declarative` 声明式，不含插件代码）以及 [`mcp/`](mcp/) 下完整的上游 `clipforge-mcp` 服务源码（v0.3.5，41 个工具，无功能裁减），插件与 MCP 服务在同一仓库独立版本化、独立发布，不依赖也不影响其他 ClipForge 集成。启用后，Orca 会把 `clipforge` MCP 服务提供给其启动的 agent；MCP 服务首次使用时通过 `npx` 从本仓库的版本化发布包下载并启动。
+本仓库包含 Orca 插件清单（`declarative` 声明式，不含插件代码）以及 [`mcp/`](mcp/) 下完整的上游 `clipforge-mcp` 服务源码（v0.3.5，41 个工具，无功能裁减），插件与 MCP 服务在同一仓库独立版本化、独立发布，不依赖也不影响其他 ClipForge 集成。启用后，Orca 会把 `Xdesign` MCP 服务提供给其启动的 agent；MCP 服务首次使用时通过 `npx` 从本仓库的版本化发布包下载并启动。
 
 ### 效果展示
 
-以下成片均由 `clipforge` MCP 工具生成，点成片名可播放。
+以下成片均由 Xdesign MCP（`clipforge_*` 工具）生成，点成片名可播放。
 
 **电商口播** — 给商品链接或商品图，产出 15–30 秒竖屏口播，原生口型，支持字幕。
 
@@ -196,7 +196,7 @@ docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge
 在 **Settings → Plugins** 搜索 **Commerce MCP for Orca**（或 `orca-commerce-mcp`），或使用 **Add plugin → From a Git URL…** 粘贴：
 
 ```text
-https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp#v0.1.4
+https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp#v0.1.5
 ```
 
 确认版本与提交后点 **Install**。或使用 Orca CLI（Linux 下命令为 `orca-ide`）：
@@ -210,7 +210,7 @@ Orca 将 `orca-` 前缀和以 `Orca` 开头的名称保留给官方目录，所�
 ### 使用
 
 1. 先启动 ClipForge（默认 `http://localhost:3000`，可用 `CLIPFORGE_BASE_URL` 改地址）。
-2. 启用插件，并在 **Settings → MCP servers → From plugins** 批准 `clipforge` 服务。
+2. 启用插件，并在 **Settings → MCP servers → From plugins** 批准 `Xdesign` 服务。
 3. 在 Orca 里让 agent 使用 ClipForge，例如：
 
 > 用 clipforge 导入这个商品链接，生成一条 20 秒的竖屏带货视频：`https://example.com/product`

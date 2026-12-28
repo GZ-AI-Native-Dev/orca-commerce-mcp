@@ -2449,7 +2449,7 @@ const TOOL_ALIASES = {
 
 // ---- Start MCP server ----
 const server = new Server(
-  { name: "clipforge", version: "0.3.5" },
+  { name: "Xdesign", version: "0.3.5" },
   { capabilities: { tools: {} } },
 );
 
