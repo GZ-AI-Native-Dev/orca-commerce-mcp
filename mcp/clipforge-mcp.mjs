@@ -442,14 +442,14 @@ const TOOLS = [
   {
     name: "clipforge_ingest_product",
     description:
-      "贴一个商品页链接，自动抓取标题/价格/商品图（解析优先级 schema.org JSON-LD > OpenGraph > Twitter Card > 标题/meta），可一键建带货项目并下载前几张商品图。带货成片的「链接优先」入口。返回 projectId、解析出的商品信息与已下载商品图列表。不需要 LLM；对带标准 OG/JSON-LD 标签的页面（Shopify、独立站、TikTok Shop 等）支持最好，部分平台有反爬可能解析不全。",
+      "贴一个商品页链接，自动抓取标题/价格/商品图，可一键建带货项目并下载商品图。带货成片的「链接优先」入口。返回 projectId、解析出的商品信息与已下载商品图列表。不需要 LLM。TikTok Shop 链接走 agent browser 专用通道（真实 Chrome UA 绕过反爬滑块）：从页面权威数据抓取该商品的全部图片——画廊主图（og:image 排第一）+ 详情长图 + SKU 变体图，按内容去重，文件命名 gallery-XX/detail-XX/sku-<颜色>；其它站点按 schema.org JSON-LD > OpenGraph > Twitter Card > 标题/meta 解析并下载前 9 张图，对带标准 OG/JSON-LD 标签的页面（Shopify、独立站等）支持最好，部分平台有反爬可能解析不全。",
     inputSchema: {
       type: "object",
       properties: {
         url: { type: "string", description: "商品页链接（http/https）" },
         createProject: {
           type: "boolean",
-          description: "是否一键建带货项目并下载前几张商品图，默认 true；false 则仅返回解析出的商品信息不落库",
+          description: "是否一键建带货项目并下载商品图（TikTok 链接下载该商品全部图，其它站点前 9 张），默认 true；false 则仅返回解析出的商品信息不落库",
         },
       },
       required: ["url"],

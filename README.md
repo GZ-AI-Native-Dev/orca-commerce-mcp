@@ -61,7 +61,7 @@ Or run it from the [ClipForge](https://github.com/xixihhhh/clipforge) source (`p
 **From the Orca plugin directory** — search for **Commerce MCP for Orca** (or `orca-commerce-mcp`) in **Settings → Plugins** once the community listing is generated, or install directly from Git:
 
 1. Open **Settings → Plugins → Add plugin → From a Git URL…**
-2. Paste `https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp#v0.1.5`
+2. Paste `https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp#v0.1.6`
 3. Review the resolved version and commit, then choose **Install**
 
 Or with the Orca CLI:
@@ -196,7 +196,7 @@ docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge
 在 **Settings → Plugins** 搜索 **Commerce MCP for Orca**（或 `orca-commerce-mcp`），或使用 **Add plugin → From a Git URL…** 粘贴：
 
 ```text
-https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp#v0.1.5
+https://github.com/GZ-AI-Native-Dev/orca-commerce-mcp#v0.1.6
 ```
 
 确认版本与提交后点 **Install**。或使用 Orca CLI（Linux 下命令为 `orca-ide`）：
